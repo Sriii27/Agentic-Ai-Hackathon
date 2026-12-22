@@ -15,7 +15,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: CORS_ORIGINS,
+    origin: CORS_ORIGINS.includes('*') ? true : CORS_ORIGINS,
   })
 );
 app.use(express.json());
@@ -33,7 +33,11 @@ app.use('/api/cases/:caseId/issues', issuesRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Care Mediator backend listening on http://localhost:${PORT}`);
-  console.log(`Allowed CORS origins: ${CORS_ORIGINS.join(', ')}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Care Mediator backend listening on http://localhost:${PORT}`);
+    console.log(`Allowed CORS origins: ${CORS_ORIGINS.join(', ')}`);
+  });
+}
+
+export default app;
